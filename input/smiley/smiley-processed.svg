@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Smiley face outline" version="1.1" id="svg3" sodipodi:docname="smiley.svg">
+  <defs id="defs3"/>
+  <sodipodi:namedview id="namedview3" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.25" inkscape:showpageshadow="2" inkscape:pageopacity="0.0" inkscape:pagecheckerboard="0" inkscape:deskcolor="#d1d1d1"/>
+  <path style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1" d="M 64,1 C 29.241595,1 1,29.241595 1,64 1,98.758405 29.241595,127 64,127 98.758405,127 127,98.758405 127,64 127,29.241595 98.758405,1 64,1 Z m 0,6 c 31.515765,0 57,25.484235 57,57 0,31.515765 -25.484235,57 -57,57 C 32.484235,121 7,95.515765 7,64 7,32.484235 32.484235,7 64,7 Z" id="circle1"/>
+  <circle cx="46" cy="52" r="8" fill="#000" id="circle2"/>
+  <circle cx="82" cy="52" r="8" fill="#000" id="circle3"/>
+  <path style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;stroke-linecap:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1" d="M 41.435547,72.267578 A 4,4 0 0 0 38.375,72.345703 4,4 0 0 0 36.345703,77.625 C 41.149606,88.433782 52.8,93.5 64,93.5 75.2,93.5 86.850394,88.433782 91.654297,77.625 A 4,4 0 0 0 89.625,72.345703 4,4 0 0 0 84.345703,74.375 C 81.149606,81.566218 72.8,85.5 64,85.5 55.2,85.5 46.850394,81.566218 43.654297,74.375 a 4,4 0 0 0 -2.21875,-2.107422 z" id="path3"/>
+</svg>

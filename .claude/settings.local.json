@@ -1,11 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(openscad:*)",
-      "Bash(command -v:*)",
+      "Bash(./scripts/stl-to-png-preview.py:*)",
       "Bash(./scripts/svg-process-dark.py:*)",
       "Bash(./scripts/svg-to-png-checkered.py:*)",
-      "Bash(identify:*)"
+      "Bash(command -v:*)",
+      "Bash(git status --short)",
+      "Bash(identify:*)",
+      "Bash(openscad:*)",
+      "WebFetch(domain:en.wikibooks.org)",
+      "WebFetch(domain:files.openscad.org)",
+      "WebSearch"
     ]
   }
 }

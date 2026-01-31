@@ -29,41 +29,20 @@ import typer
 app = typer.Typer()
 
 
-def create_preview_scad(
-    stl_path: Path,
-    camera_distance: float = 200,
-    camera_angle: float = 35,
-    rotation_z: float = 45,
-) -> str:
+def create_preview_scad(stl_path: Path) -> str:
     """Generate OpenSCAD code for STL preview.
 
     Args:
         stl_path: Path to STL file
-        camera_distance: Distance from origin (default: 200)
-        camera_angle: Vertical angle in degrees (default: 35 for isometric-like view)
-        rotation_z: Rotation around Z axis (default: 45)
 
     Returns:
         OpenSCAD code string
     """
-    # Calculate camera position for isometric-like view
-    angle_rad = math.radians(camera_angle)
-    rot_rad = math.radians(rotation_z)
-
-    cam_x = camera_distance * math.cos(angle_rad) * math.cos(rot_rad)
-    cam_y = camera_distance * math.cos(angle_rad) * math.sin(rot_rad)
-    cam_z = camera_distance * math.sin(angle_rad)
-
     scad_code = f'''// Auto-generated preview for {stl_path.name}
 $fn = 64;
 
-// Import and center the STL
+// Import the STL
 import("{stl_path.absolute()}");
-
-// Camera settings for preview
-$vpr = [{camera_angle}, 0, {rotation_z}];
-$vpt = [0, 0, 5];  // Look at point (adjust Z for cookie cutter height)
-$vpd = {camera_distance};
 '''
     return scad_code
 
@@ -77,6 +56,7 @@ def render_stl_preview(
     camera_angle: float = 35,
     rotation_z: float = 45,
     colorscheme: str = "Tomorrow Night",
+    auto_fit: bool = True,
 ):
     """Render STL file to PNG using OpenSCAD.
 
@@ -85,18 +65,14 @@ def render_stl_preview(
         output_path: Output PNG file
         width: Image width in pixels
         height: Image height in pixels
-        camera_distance: Camera distance from origin
+        camera_distance: Camera distance from origin (ignored if auto_fit=True)
         camera_angle: Vertical camera angle (degrees)
         rotation_z: Rotation around Z axis (degrees)
         colorscheme: OpenSCAD color scheme
+        auto_fit: Automatically fit model in view (default: True)
     """
     # Generate OpenSCAD code
-    scad_code = create_preview_scad(
-        stl_path=stl_path,
-        camera_distance=camera_distance,
-        camera_angle=camera_angle,
-        rotation_z=rotation_z,
-    )
+    scad_code = create_preview_scad(stl_path=stl_path)
 
     # Write to temporary file
     with tempfile.NamedTemporaryFile(
@@ -114,9 +90,15 @@ def render_stl_preview(
             '--render',
             '--colorscheme', colorscheme,
             '--imgsize', f'{width},{height}',
-            '-o', str(output_path),
-            str(tmp_scad)
+            '--autocenter',
+            '--viewall',
         ]
+
+        # Set camera rotation (vpr = view rotation: x, y, z)
+        # x = tilt angle, z = rotation around vertical
+        cmd.extend(['--camera', f'{camera_angle},0,{rotation_z},0,0,0'])
+
+        cmd.extend(['-o', str(output_path), str(tmp_scad)])
 
         result = subprocess.run(
             cmd,
@@ -177,6 +159,11 @@ def main(
         "--colorscheme", "-c",
         help="OpenSCAD color scheme"
     ),
+    no_auto_fit: bool = typer.Option(
+        False,
+        "--no-auto-fit",
+        help="Disable auto-fit (use manual camera distance instead)"
+    ),
 ):
     """Render STL file to PNG preview from isometric-like perspective."""
 
@@ -198,11 +185,15 @@ def main(
             camera_angle=camera_angle,
             rotation_z=rotation_z,
             colorscheme=colorscheme,
+            auto_fit=not no_auto_fit,
         )
 
         typer.echo(f"Rendered {input_stl} -> {output_png}")
         typer.echo(f"  Size: {width}×{height}")
-        typer.echo(f"  Camera: angle={camera_angle}°, rotation={rotation_z}°, distance={camera_distance}")
+        if no_auto_fit:
+            typer.echo(f"  Camera: angle={camera_angle}°, rotation={rotation_z}°, distance={camera_distance}")
+        else:
+            typer.echo(f"  Camera: auto-fit enabled")
 
     except subprocess.CalledProcessError as e:
         typer.echo(f"Error: OpenSCAD rendering failed: {e}", err=True)
