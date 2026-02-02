@@ -28,7 +28,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Dict
 
 import typer
 from lxml import etree
@@ -128,6 +128,105 @@ def remove_light_fills(svg_tree: etree._ElementTree, fill_pattern: str) -> int:
                 removed_count += 1
 
     return removed_count
+
+
+def extract_svg_dimensions(svg_path: Path) -> Optional[Dict]:
+    """Extract SVG dimensions and calculate source_width_mm for OpenSCAD.
+
+    Args:
+        svg_path: Path to SVG file
+
+    Returns:
+        Dict with keys:
+        - width_value: Numeric width value
+        - height_value: Numeric height value
+        - width_unit: Unit string ('px', 'mm', 'in', etc.) or None for unitless
+        - height_unit: Unit string or None
+        - has_explicit_units: Whether width/height have explicit units
+        - source_width_mm: Calculated width for OpenSCAD (72 DPI for unitless)
+        - source_height_mm: Calculated height for OpenSCAD (72 DPI for unitless)
+
+        Returns None if dimensions cannot be determined
+    """
+    try:
+        parser = etree.XMLParser(remove_blank_text=False)
+        tree = etree.parse(str(svg_path), parser)
+        root = tree.getroot()
+
+        # Get width and height attributes
+        width_attr = root.get('width')
+        height_attr = root.get('height')
+
+        def parse_dimension(value: str) -> tuple:
+            """Parse dimension value and return (number, unit)."""
+            if not value:
+                return None, None
+
+            value = value.strip()
+            match = re.match(r'^([\d.]+)([a-z%]*)$', value, re.IGNORECASE)
+            if not match:
+                return None, None
+
+            number = float(match.group(1))
+            unit = match.group(2).lower() or None  # None means unitless (pixels)
+            return number, unit
+
+        width_value, width_unit = parse_dimension(width_attr) if width_attr else (None, None)
+        height_value, height_unit = parse_dimension(height_attr) if height_attr else (None, None)
+
+        # If no width/height, try viewBox
+        if width_value is None or height_value is None:
+            viewbox = root.get('viewBox')
+            if viewbox:
+                parts = viewbox.strip().split()
+                if len(parts) == 4:
+                    width_value = float(parts[2])
+                    height_value = float(parts[3])
+                    # viewBox is always unitless
+                    width_unit = None
+                    height_unit = None
+
+        if width_value is None or height_value is None:
+            return None
+
+        # Determine if units are explicit
+        has_explicit_units = width_unit is not None or height_unit is not None
+
+        # Calculate source_width_mm for OpenSCAD (72 DPI for unitless)
+        def to_mm(value: float, unit: Optional[str]) -> float:
+            """Convert dimension to millimeters."""
+            if unit is None or unit == 'px':
+                # Unitless or explicit pixels: use 72 DPI conversion
+                return value / 72 * 25.4
+            elif unit == 'mm':
+                return value
+            elif unit == 'cm':
+                return value * 10
+            elif unit == 'in':
+                return value * 25.4
+            elif unit == 'pt':
+                return value / 72 * 25.4
+            elif unit == 'pc':
+                return value / 6 * 25.4
+            else:
+                # Unknown unit, treat as pixels
+                return value / 72 * 25.4
+
+        source_width_mm = to_mm(width_value, width_unit)
+        source_height_mm = to_mm(height_value, height_unit)
+
+        return {
+            'width_value': width_value,
+            'height_value': height_value,
+            'width_unit': width_unit or 'px',
+            'height_unit': height_unit or 'px',
+            'has_explicit_units': has_explicit_units,
+            'source_width_mm': round(source_width_mm),
+            'source_height_mm': round(source_height_mm),
+        }
+
+    except Exception:
+        return None
 
 
 def has_stroked_paths(svg_path: Path) -> bool:
@@ -234,6 +333,19 @@ def main(
         )
 
         typer.echo(f"Processed: {input_svg} -> {output_svg}")
+
+        # Extract and report dimensions
+        dims = extract_svg_dimensions(output_svg)
+        if dims:
+            typer.echo("")
+            typer.echo("SVG Dimensions:")
+            if dims['has_explicit_units']:
+                typer.echo(f"  Size: {dims['width_value']}{dims['width_unit']} × {dims['height_value']}{dims['height_unit']}")
+                typer.echo(f"  Recommended source_width_mm: {dims['source_width_mm']}")
+            else:
+                typer.echo(f"  Size: {int(dims['width_value'])} × {int(dims['height_value'])} px (unitless)")
+                typer.echo(f"  Recommended source_width_mm: {dims['source_width_mm']}")
+                typer.echo(f"  (calculated via 72 DPI: {int(dims['width_value'])} / 72 * 25.4)")
 
         # Cleanup temp file if created
         if working_file != input_svg and working_file.exists():

@@ -10,7 +10,8 @@
       "Bash(openscad:*)",
       "WebFetch(domain:en.wikibooks.org)",
       "WebFetch(domain:files.openscad.org)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(./scripts/svg-process.py:*)"
     ]
   }
 }

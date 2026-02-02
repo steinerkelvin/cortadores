@@ -25,12 +25,13 @@
  * SCALING INSTRUCTIONS:
  *
  * 1. Determine source_width_mm:
- *    a) If SVG has width="50mm": Use 50
- *    b) If SVG has width="128" (pixels):
- *       - OpenSCAD imports 1 SVG unit = 1mm
- *       - For smiley.svg (128×128): source_width_mm = 128
- *       - For princesa.svg (1280×1451): source_width_mm = 1280
- *    c) If only viewBox: Use viewBox width as mm (e.g., viewBox="0 0 128 128" → 128mm)
+ *    a) If SVG has explicit units (width="50mm"): Use that value (50)
+ *    b) If SVG has unitless pixels (width="128"):
+ *       - OpenSCAD interprets at 72 DPI (PostScript standard)
+ *       - Formula: source_width_mm = pixels / 72 * 25.4
+ *       - Example: width="128" → 128 / 72 * 25.4 = 45mm
+ *       - Example: width="1280" → 1280 / 72 * 25.4 = 451mm
+ *    c) If only viewBox: Use viewBox width, apply 72 DPI conversion if unitless
  *
  * 2. Set target_width_mm to desired final width (e.g., 50 for 5cm)
  *
@@ -39,24 +40,26 @@
  * COMMAND LINE USAGE:
  *
  *   # Test with smiley.svg (simple test case)
+ *   # Note: 128px / 72 * 25.4 = 45mm
  *   openscad -o smiley-test.stl \
  *     -D svg_file='"../input/raw/smiley.svg"' \
  *     -D target_width_mm=50 \
- *     -D source_width_mm=128 \
+ *     -D source_width_mm=45 \
  *     cortador.scad
  *
  *   # Full cookie cutter with princesa.svg
+ *   # Note: 1280px / 72 * 25.4 = 451mm
  *   openscad -o princesa.stl \
  *     -D svg_file='"../input/processed/princesa-dark.svg"' \
  *     -D target_width_mm=50 \
- *     -D source_width_mm=1280 \
+ *     -D source_width_mm=451 \
  *     cortador.scad
  *
  *   # Export individual layers
  *   openscad -o base.stl \
  *     -D svg_file='"../input/raw/smiley.svg"' \
  *     -D target_width_mm=50 \
- *     -D source_width_mm=128 \
+ *     -D source_width_mm=45 \
  *     -D part='"base"' \
  *     cortador.scad
  *
@@ -64,7 +67,7 @@
  *   openscad -o large.stl \
  *     -D svg_file='"../input/raw/smiley.svg"' \
  *     -D target_width_mm=100 \
- *     -D source_width_mm=128 \
+ *     -D source_width_mm=45 \
  *     cortador.scad
  */
 
