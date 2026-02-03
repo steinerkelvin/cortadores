@@ -11,7 +11,8 @@
       "WebFetch(domain:en.wikibooks.org)",
       "WebFetch(domain:files.openscad.org)",
       "WebSearch",
-      "Bash(./scripts/svg-process.py:*)"
+      "Bash(./scripts/svg-process.py:*)",
+      "Bash(grep:*)"
     ]
   }
 }

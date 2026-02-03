@@ -9,12 +9,9 @@ Cookie cutter generator: SVG → OpenSCAD → STL pipeline for 3D printing custo
 ## Directory Structure
 
 ```
-input/{shape-name}/
+projects/{shape-name}/
   ├── {shape-name}.svg              # Source SVG
   ├── {shape-name}-processed.svg    # Processed (strokes→fills, light backgrounds removed)
-  └── {shape-name}-preview.png      # SVG preview with checkered background
-
-output/{shape-name}/
   ├── {shape-name}.stl              # Final 3D model
   └── {shape-name}-preview.png      # Rendered STL preview
 
@@ -23,7 +20,7 @@ openscad/
 
 scripts/
   ├── svg-process.py                # Convert strokes→fills + remove light backgrounds
-  ├── svg-to-png-checkered.py       # SVG → PNG with transparency grid
+  ├── svg-to-png-checkered.py       # SVG → PNG with transparency grid (optional)
   └── stl-to-png-preview.py         # STL → PNG isometric render
 
 docs/
@@ -49,8 +46,8 @@ See `docs/openscad/svg-import.md` for detailed reference.
 
 ```sh
 ./scripts/svg-process.py \
-  input/shape-name/shape-name.svg \
-  input/shape-name/shape-name-processed.svg
+  projects/shape-name/shape-name.svg \
+  projects/shape-name/shape-name-processed.svg
 ```
 
 This script:
@@ -64,22 +61,22 @@ Options:
 - `--skip-fill-removal`: Only convert strokes (keep light fills)
 - `--pattern "regex"`: Custom pattern for light fill detection
 
-### 2. Preview SVG
+### 2. Preview SVG (Optional)
 
 ```sh
 ./scripts/svg-to-png-checkered.py \
-  input/shape-name/shape-name-processed.svg \
-  input/shape-name/shape-name-preview.png
+  projects/shape-name/shape-name-processed.svg \
+  projects/shape-name/shape-name-processed.png
 ```
 
-Creates PNG with checkered background to visualize transparency.
+Creates PNG with checkered background to visualize transparency. This step is optional.
 
 ### 3. Export STL with OpenSCAD
 
 ```sh
 cd openscad
-openscad -o ../output/shape-name/shape-name.stl \
-  -D svg_file='"../input/shape-name/shape-name-processed.svg"' \
+openscad -o ../projects/shape-name/shape-name.stl \
+  -D svg_file='"../projects/shape-name/shape-name-processed.svg"' \
   -D target_width_mm=50 \
   -D source_width_mm=45 \
   cortador.scad
@@ -104,11 +101,32 @@ openscad -o ../output/shape-name/shape-name.stl \
 
 ```sh
 ./scripts/stl-to-png-preview.py \
-  output/shape-name/shape-name.stl \
-  output/shape-name/shape-name-preview.png
+  projects/shape-name/shape-name.stl \
+  projects/shape-name/shape-name-preview.png
 ```
 
 **This step is mandatory** to verify the SVG imported correctly.
+
+## Translation Maintenance
+
+Before creating commits that modify documentation:
+
+1. **Check translation files for consistency:**
+   - If `README.md` changed → update `README.pt-BR.md`
+   - If `README.pt-BR.md` changed → verify `README.md` alignment
+
+2. **Validation checklist:**
+   - [ ] Section headings match between versions
+   - [ ] Code examples are identical
+   - [ ] File paths and commands are consistent
+   - [ ] Version-specific notes are present in both
+
+3. **Use git diff to identify changes:**
+   ```sh
+   git diff README.md README.pt-BR.md
+   ```
+
+**Note:** This is a manual process - no automated hooks configured. Claude should proactively remind about translation updates when documentation changes are committed.
 
 ## Cookie Cutter Architecture
 
